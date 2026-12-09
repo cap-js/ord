@@ -440,7 +440,7 @@ With this configuration, a service declared in namespace `com.sap.sourcing.api.v
 
 ## ORD Root Property
 
-More information, see [ORD Document specification](TODO)
+More information, see [ORD Document specification](https://open-resource-discovery.github.io/specification/)
 
 ---
 
