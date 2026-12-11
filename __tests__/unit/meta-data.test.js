@@ -341,4 +341,40 @@ describe("metaData", () => {
             expect(capturedOptions["openapi:servers"]).toBeUndefined();
         });
     });
+
+    test("getMetadata should derive base policy names from the ordId in the URL", async () => {
+        const model = cds.compile(`
+            @data.product
+            service DP.v1 { entity Books { key id: Integer; } }
+        `);
+
+        await expect(getMetadata("/ord/v1/ns:apiResource:Custom:v2/DP.v1.dcl", model)).resolves.toEqual({
+            contentType: "text/plain",
+            response: 'POLICY "Custom.v2.Books" {\n  GRANT READ ON "ns.Custom.v2.Books";\n}\n',
+        });
+    });
+
+    test("getMetadata should reject base policy requests without an ordId in the URL", async () => {
+        const model = cds.compile("@data.product service DP.v1 { entity Books { key id: Integer; } }");
+
+        await expect(getMetadata("/ord/v1/DP.v1.dcl", model)).rejects.toThrow(
+            "Missing API resource ordId in resource definition URL for base policy of service 'DP.v1'",
+        );
+    });
+
+    test("getMetadata should reject base policy requests with an invalid ordId", async () => {
+        const model = cds.compile("@data.product service DP.v1 { entity Books { key id: Integer; } }");
+
+        await expect(getMetadata("/ord/v1/ns:eventResource:DP:v1/DP.v1.dcl", model)).rejects.toThrow(
+            "Invalid API resource ordId 'ns:eventResource:DP:v1' for base policy of service 'DP.v1'",
+        );
+    });
+
+    test("getMetadata should reject base policy requests for non data product services", async () => {
+        const model = cds.compile("service Ordinary { entity Things { key id: Integer; } }");
+
+        await expect(getMetadata("/ord/v1/ns:apiResource:Ordinary:v1/Ordinary.dcl", model)).rejects.toThrow(
+            "Service 'Ordinary' is not a primary data product service",
+        );
+    });
 });

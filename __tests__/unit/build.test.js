@@ -28,6 +28,7 @@ cds.build.Plugin = class {
 // Now require the build plugin after the mock is set up
 const OrdBuildPlugin = require("../../lib/build/ord-builder");
 const StandardBuilder = require("../../lib/build/standard-builder");
+const compileMetadata = require("../../lib/meta-data");
 
 jest.mock("../../lib/index", () => {
     return {
@@ -254,6 +255,103 @@ describe("Build", () => {
 
         expect(buildClass._generateResourcesFiles).toHaveBeenCalledTimes(1);
     });
+
+    it.each(["standard", "static-content"])(
+        "should write the base policy next to the CSN of each data product during a %s build",
+        async (strategy) => {
+            const previousCli = cds.cli;
+            const previousOrd = cds.env.ord;
+            const model = cds.linked(
+                cds.compile(`
+                    namespace catalog;
+
+                    @data.product
+                    @ORD.Extensions: { ordId: 'ns:apiResource:Renamed:v3', version: '3.2.1' }
+                    service Sales.v3 {
+                        @dataproduct.basepolicy: [
+                            (id),
+                            { path: (to_Customer.id), condition: 'IS NOT NULL' },
+                            'customer.id',
+                            { path: 'customer.region', condition: '= "EU"' },
+                            { path: 'customer.country', condition: '= $user.country' }
+                        ]
+                        entity Books { key id: Integer; to_Customer: Association to Customers; }
+                        entity Customers { key id: Integer; }
+                    }
+
+                    @DataIntegration.dataProduct.type: 'primary'
+                    service Stock.v2 { entity Items { key id: Integer; } }
+
+                    service Ordinary { entity Things { key id: Integer; } }
+
+                    @data.product
+                    @DataIntegration.dataProduct.type: 'secondary'
+                    service Secondary { entity Things { key id: Integer; } }
+
+                    @data.product
+                    @cds.external
+                    service External { entity Things { key id: Integer; } }
+                `),
+            );
+            const writes = new Map();
+            const buildClass = new OrdBuildPlugin();
+
+            cds.cli = { options: { taskOptions: { strategy } } };
+            cds.env.ord = { ...previousOrd, namespace: "ns", internalNamespace: "catalog" };
+            index.ord.mockImplementation(jest.requireActual("../../lib/index").ord);
+            jest.spyOn(buildClass, "model").mockResolvedValue(model);
+            jest.spyOn(buildClass, "write").mockImplementation((content) => ({
+                to: async (destination) => writes.set(destination, content),
+            }));
+            jest.spyOn(buildClass, "_createWorkerPool").mockReturnValue({
+                run: jest.fn(({ url }) =>
+                    url.endsWith(".dcl")
+                        ? compileMetadata(url, model).then(({ response }) => response)
+                        : Promise.resolve({}),
+                ),
+                close: jest.fn().mockResolvedValue(),
+            });
+            jest.spyOn(buildClass, "_createProgressBar").mockReturnValue({
+                start: jest.fn(),
+                increment: jest.fn(),
+                stop: jest.fn(),
+            });
+
+            try {
+                await buildClass.build();
+
+                const base = strategy === "standard" ? "." : "ns";
+                const policyFiles = [...writes.keys()].filter((destination) => destination.endsWith(".dcl"));
+                expect(policyFiles).toEqual([
+                    cds.utils.path.join(base, "ns_apiResource_Renamed_v3", "catalog.Sales.v3.dcl"),
+                    cds.utils.path.join(base, "ns_apiResource_Stock_v2", "catalog.Stock.v2.dcl"),
+                ]);
+                expect(writes.get(policyFiles[0])).toBe(
+                    [
+                        'POLICY "Renamed.v3.Books" {',
+                        '  GRANT READ ON "ns.Renamed.v3.Books" WHERE',
+                        "    ns.Renamed.v3.Books.id IS NOT RESTRICTED AND",
+                        "    ns.Renamed.v3.Books.to_Customer.id IS NOT NULL AND",
+                        "    ns.Renamed.v3.Books.customer.id IS NOT RESTRICTED AND",
+                        "    ns.Renamed.v3.Books.customer.region = 'EU' AND",
+                        "    ns.Renamed.v3.Books.customer.country = $user.country;",
+                        "}",
+                        "",
+                        'POLICY "Renamed.v3.Customers" {',
+                        '  GRANT READ ON "ns.Renamed.v3.Customers";',
+                        "}",
+                        "",
+                    ].join("\n"),
+                );
+                expect(writes.get(policyFiles[1])).toBe(
+                    'POLICY "Stock.v2.Items" {\n  GRANT READ ON "ns.Stock.v2.Items";\n}\n',
+                );
+            } finally {
+                cds.cli = previousCli;
+                cds.env.ord = previousOrd;
+            }
+        },
+    );
 
     it("should throw error when metadata compilation fails", async () => {
         const buildClass = new OrdBuildPlugin();

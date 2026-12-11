@@ -921,8 +921,13 @@ describe("createAPIResourceTemplate", () => {
                 expect(result[0].direction).toBe("outbound");
                 expect(result[0].apiProtocol).toBe("sap.dp:data-subscription-api:v1");
                 expect(result[0].entryPoints).toEqual([]);
-                expect(result[0].resourceDefinitions).toHaveLength(1);
+                expect(result[0].resourceDefinitions).toHaveLength(2);
                 expect(result[0].resourceDefinitions[0].type).toBe("sap-csn-interop-effective-v1");
+                expect(result[0].resourceDefinitions[1]).toMatchObject({
+                    type: "sap:ams-policy:v1",
+                    mediaType: "text/plain",
+                    url: "/ord/v1/sap.test:apiResource:DataService:v2/DataService.v2.dcl",
+                });
                 expect(result[0].ordId).toBe("sap.test:apiResource:DataService:v2");
                 expect(result[0].version).toBe("2.0.0");
             });

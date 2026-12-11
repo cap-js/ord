@@ -141,8 +141,9 @@ describe("Tests for ORD document generated out of mocked csn files", () => {
                 (resource) => resource.apiProtocol === "sap.dp:data-subscription-api:v1",
             );
             expect(dataProductApiResources).toHaveLength(1);
-            expect(dataProductApiResources[0].resourceDefinitions).toHaveLength(1);
+            expect(dataProductApiResources[0].resourceDefinitions).toHaveLength(2);
             expect(dataProductApiResources[0].resourceDefinitions[0].type).toEqual("sap-csn-interop-effective-v1");
+            expect(dataProductApiResources[0].resourceDefinitions[1].type).toEqual("sap:ams-policy:v1");
             expect(dataProductApiResources[0].partOfPackage).toEqual(
                 "sap.test.cdsrc.sample:package:capirebookshopordsample-api-internal:v1",
             );
@@ -261,8 +262,9 @@ describe("Tests for ORD document generated out of mocked csn files", () => {
                 (resource) => resource.apiProtocol === "sap.dp:data-subscription-api:v1",
             );
             expect(dataProductApiResources).toHaveLength(1);
-            expect(dataProductApiResources[0].resourceDefinitions).toHaveLength(1);
+            expect(dataProductApiResources[0].resourceDefinitions).toHaveLength(2);
             expect(dataProductApiResources[0].resourceDefinitions[0].type).toEqual("sap-csn-interop-effective-v1");
+            expect(dataProductApiResources[0].resourceDefinitions[1].type).toEqual("sap:ams-policy:v1");
             expect(dataProductApiResources[0].partOfPackage).toEqual(
                 "sap.test.cdsrc.sample:package:capirebookshopordsample-api-internal:v1",
             );
