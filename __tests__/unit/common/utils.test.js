@@ -8,6 +8,8 @@ const {
     resolveAccessStrategies,
     isPrimaryDataProductService,
     isBlockedServiceName,
+    resourceDefinitionUrl,
+    parseResourceDefinitionUrl,
 } = require("../../../lib/common/utils");
 const { RESOURCE_VISIBILITY, ORD_ACCESS_STRATEGY, DATA_PRODUCT_TYPE } = require("../../../lib/constants");
 const Logger = require("../../../lib/logger");
@@ -409,5 +411,31 @@ describe("resolveAccessStrategies", () => {
         expect(() =>
             resolveAccessStrategies({ accessStrategies: [ORD_ACCESS_STRATEGY.Open, ORD_ACCESS_STRATEGY.Basic] }),
         ).toThrow();
+    });
+});
+
+describe("resource definition URLs", () => {
+    it.each(["oas3.json", "edmx", "dcl"])("round-trips ordId, service name and %s format", (format) => {
+        const url = resourceDefinitionUrl("ns:apiResource:Svc:v2", "my.Svc.v2", format);
+
+        expect(parseResourceDefinitionUrl(url)).toEqual({
+            ordId: "ns:apiResource:Svc:v2",
+            serviceName: "my.Svc.v2",
+            type: format.replace(/\.json$/, ""),
+        });
+    });
+
+    it("decodes a URL-encoded ordId", () => {
+        expect(parseResourceDefinitionUrl("/ord/v1/ns%3AapiResource%3ASvc%3Av1/Svc.dcl").ordId).toBe(
+            "ns:apiResource:Svc:v1",
+        );
+    });
+
+    it("returns no ordId for URLs without an ordId segment", () => {
+        expect(parseResourceDefinitionUrl("/ord/v1/Svc.dcl")).toEqual({
+            ordId: undefined,
+            serviceName: "Svc",
+            type: "dcl",
+        });
     });
 });

@@ -28,7 +28,7 @@ cds.build.Plugin = class {
 // Now require the build plugin after the mock is set up
 const OrdBuildPlugin = require("../../lib/build/ord-builder");
 const StandardBuilder = require("../../lib/build/standard-builder");
-const BasePolicyBuilder = require("../../lib/build/base-policy-builder");
+const compileMetadata = require("../../lib/meta-data");
 
 jest.mock("../../lib/index", () => {
     return {
@@ -197,7 +197,6 @@ describe("Build", () => {
 
         const buildClass = new OrdBuildPlugin();
         const createWorkerPool = jest.spyOn(buildClass, "_createWorkerPool");
-        jest.spyOn(BasePolicyBuilder.prototype, "build").mockResolvedValue([]);
 
         await expect(buildClass.build()).resolves.toHaveLength(2);
         expect(index.ord).toHaveBeenNthCalledWith(1, {});
@@ -217,7 +216,6 @@ describe("Build", () => {
 
         const buildClass = new OrdBuildPlugin();
         const createWorkerPool = jest.spyOn(buildClass, "_createWorkerPool");
-        jest.spyOn(BasePolicyBuilder.prototype, "build").mockResolvedValue([]);
 
         await expect(buildClass.build()).resolves.toHaveLength(2);
         expect(index.ord).toHaveBeenNthCalledWith(1, {});
@@ -259,7 +257,7 @@ describe("Build", () => {
     });
 
     it.each(["standard", "static-content"])(
-        "should write one policy file per annotated data product during a %s build",
+        "should write the base policy next to the CSN of each data product during a %s build",
         async (strategy) => {
             const previousCli = cds.cli;
             const previousOrd = cds.env.ord;
@@ -306,7 +304,11 @@ describe("Build", () => {
                 to: async (destination) => writes.set(destination, content),
             }));
             jest.spyOn(buildClass, "_createWorkerPool").mockReturnValue({
-                run: jest.fn().mockResolvedValue({}),
+                run: jest.fn(({ url }) =>
+                    url.endsWith(".dcl")
+                        ? compileMetadata(url, model).then(({ response }) => response)
+                        : Promise.resolve({}),
+                ),
                 close: jest.fn().mockResolvedValue(),
             });
             jest.spyOn(buildClass, "_createProgressBar").mockReturnValue({
@@ -321,8 +323,8 @@ describe("Build", () => {
                 const base = strategy === "standard" ? "." : "ns";
                 const policyFiles = [...writes.keys()].filter((destination) => destination.endsWith(".dcl"));
                 expect(policyFiles).toEqual([
-                    cds.utils.path.join(base, "policies", "ns.Renamed.3.2.1.dcl"),
-                    cds.utils.path.join(base, "policies", "ns.Stock.2.0.0.dcl"),
+                    cds.utils.path.join(base, "ns_apiResource_Renamed_v3", "catalog.Sales.v3.dcl"),
+                    cds.utils.path.join(base, "ns_apiResource_Stock_v2", "catalog.Stock.v2.dcl"),
                 ]);
                 expect(writes.get(policyFiles[0])).toBe(
                     [
