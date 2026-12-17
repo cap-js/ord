@@ -124,6 +124,16 @@ exports[`End-to-end test for ORD document Tests for default ORD document when .c
           "type": "sap-csn-interop-effective-v1",
           "url": "/ord/v1/sap.test.cdsrc.sample:apiResource:sap.capdpprod.DPBooks:v1/sap.capdpprod.DPBooks.v1.csn.json",
         },
+        {
+          "accessStrategies": [
+            {
+              "type": "open",
+            },
+          ],
+          "mediaType": "text/plain",
+          "type": "sap:ams-policy:v1",
+          "url": "/ord/v1/sap.test.cdsrc.sample:apiResource:sap.capdpprod.DPBooks:v1/sap.capdpprod.DPBooks.v1.dcl",
+        },
       ],
       "shortDescription": "Short description of sap.capdpprod.DPBooks.v1",
       "title": "sap.capdpprod.DPBooks.v1",
@@ -491,6 +501,16 @@ exports[`End-to-end test for ORD document Tests for default ORD document when .c
           "type": "sap-csn-interop-effective-v1",
           "url": "/ord/v1/sap.test.cdsrc.sample:apiResource:sap.capdpprod.DPBooks:v1/sap.capdpprod.DPBooks.v1.csn.json",
         },
+        {
+          "accessStrategies": [
+            {
+              "type": "open",
+            },
+          ],
+          "mediaType": "text/plain",
+          "type": "sap:ams-policy:v1",
+          "url": "/ord/v1/sap.test.cdsrc.sample:apiResource:sap.capdpprod.DPBooks:v1/sap.capdpprod.DPBooks.v1.dcl",
+        },
       ],
       "shortDescription": "Short description of sap.capdpprod.DPBooks.v1",
       "title": "sap.capdpprod.DPBooks.v1",
@@ -857,6 +877,16 @@ exports[`End-to-end test for ORD document Tests for default ORD document when .c
           "mediaType": "application/json",
           "type": "sap-csn-interop-effective-v1",
           "url": "/ord/v1/sap.test.cdsrc.sample:apiResource:sap.capdpprod.DPBooks:v1/sap.capdpprod.DPBooks.v1.csn.json",
+        },
+        {
+          "accessStrategies": [
+            {
+              "type": "open",
+            },
+          ],
+          "mediaType": "text/plain",
+          "type": "sap:ams-policy:v1",
+          "url": "/ord/v1/sap.test.cdsrc.sample:apiResource:sap.capdpprod.DPBooks:v1/sap.capdpprod.DPBooks.v1.dcl",
         },
       ],
       "shortDescription": "Short description of sap.capdpprod.DPBooks.v1",
@@ -3081,6 +3111,16 @@ exports[`Tests for products and packages should not contain products property if
           "type": "sap-csn-interop-effective-v1",
           "url": "/ord/v1/customer.capirebookshopordsample:apiResource:sap.capdpprod.DPBooks:v1/sap.capdpprod.DPBooks.v1.csn.json",
         },
+        {
+          "accessStrategies": [
+            {
+              "type": "open",
+            },
+          ],
+          "mediaType": "text/plain",
+          "type": "sap:ams-policy:v1",
+          "url": "/ord/v1/customer.capirebookshopordsample:apiResource:sap.capdpprod.DPBooks:v1/sap.capdpprod.DPBooks.v1.dcl",
+        },
       ],
       "shortDescription": "Short description of sap.capdpprod.DPBooks.v1",
       "title": "sap.capdpprod.DPBooks.v1",
@@ -3362,6 +3402,16 @@ exports[`Tests for products and packages should raise error log when custom prod
           "mediaType": "application/json",
           "type": "sap-csn-interop-effective-v1",
           "url": "/ord/v1/customer.capirebookshopordsample:apiResource:sap.capdpprod.DPBooks:v1/sap.capdpprod.DPBooks.v1.csn.json",
+        },
+        {
+          "accessStrategies": [
+            {
+              "type": "open",
+            },
+          ],
+          "mediaType": "text/plain",
+          "type": "sap:ams-policy:v1",
+          "url": "/ord/v1/customer.capirebookshopordsample:apiResource:sap.capdpprod.DPBooks:v1/sap.capdpprod.DPBooks.v1.dcl",
         },
       ],
       "shortDescription": "Short description of sap.capdpprod.DPBooks.v1",
@@ -3652,6 +3702,16 @@ exports[`Tests for products and packages should use valid custom products ordId 
           "mediaType": "application/json",
           "type": "sap-csn-interop-effective-v1",
           "url": "/ord/v1/customer.capirebookshopordsample:apiResource:sap.capdpprod.DPBooks:v1/sap.capdpprod.DPBooks.v1.csn.json",
+        },
+        {
+          "accessStrategies": [
+            {
+              "type": "open",
+            },
+          ],
+          "mediaType": "text/plain",
+          "type": "sap:ams-policy:v1",
+          "url": "/ord/v1/customer.capirebookshopordsample:apiResource:sap.capdpprod.DPBooks:v1/sap.capdpprod.DPBooks.v1.dcl",
         },
       ],
       "shortDescription": "Short description of sap.capdpprod.DPBooks.v1",
